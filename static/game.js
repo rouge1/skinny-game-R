@@ -11,12 +11,15 @@ const H = canvas.height;
 const keys = new Set();
 let player, enemies, shots, enemyShots, particles, stars, score, wave, lives, state, lastTime, enemyDirection;
 
-function resetGame() {
-  score = 0; wave = 1; lives = 3; state = 'playing';
+function initScene() {
   stars = Array.from({ length: 90 }, () => ({ x: Math.random() * W, y: Math.random() * H, size: Math.random() * 1.8 + .3, speed: Math.random() * 18 + 8 }));
   player = { x: W / 2, y: H - 55, width: 42, speed: 430, cooldown: 0 };
-  shots = []; enemyShots = []; particles = []; enemyDirection = 1;
-  createWave(); updateHud(); message.classList.add('hidden'); lastTime = performance.now(); requestAnimationFrame(loop);
+  enemies = []; shots = []; enemyShots = []; particles = []; enemyDirection = 1;
+}
+
+function resetGame() {
+  score = 0; wave = 1; lives = 3; state = 'playing';
+  initScene(); createWave(); updateHud(); message.classList.add('hidden'); lastTime = performance.now(); requestAnimationFrame(loop);
 }
 
 function createWave() {
@@ -66,4 +69,5 @@ function endGame(title) { state = 'over'; document.querySelector('.message h1').
 window.addEventListener('keydown', event => { keys.add(event.key); if (['ArrowLeft', 'ArrowRight', ' '].includes(event.key)) event.preventDefault(); if (event.key.toLowerCase() === 'p' && state === 'playing') state = 'paused'; else if (event.key.toLowerCase() === 'p' && state === 'paused') { state = 'playing'; lastTime = performance.now(); requestAnimationFrame(loop); } });
 window.addEventListener('keyup', event => keys.delete(event.key));
 startButton.addEventListener('click', resetGame);
+initScene();
 draw();
