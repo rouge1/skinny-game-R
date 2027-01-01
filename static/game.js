@@ -63,7 +63,28 @@ function draw() {
 function loop(now) { if (state !== 'playing') return; const dt = Math.min((now - lastTime) / 1000, .04); lastTime = now; update(dt); draw(); if (state === 'playing') requestAnimationFrame(loop); }
 function endGame(title) { state = 'over'; document.querySelector('.message h1').innerHTML = title === 'MISSION FAILED' ? 'GAME<span>//</span>OVER' : 'BREACH<span>//</span>ED'; document.querySelector('.message p:not(.eyebrow)').textContent = `Final score: ${String(score).padStart(6, '0')}`; startButton.textContent = 'PLAY AGAIN'; message.classList.remove('hidden'); }
 
-window.addEventListener('keydown', event => { keys.add(event.key); if (['ArrowLeft', 'ArrowRight', ' '].includes(event.key)) event.preventDefault(); if (event.key.toLowerCase() === 'p' && state === 'playing') state = 'paused'; else if (event.key.toLowerCase() === 'p' && state === 'paused') { state = 'playing'; lastTime = performance.now(); requestAnimationFrame(loop); } });
-window.addEventListener('keyup', event => keys.delete(event.key));
+function drawPaused() {
+  ctx.fillStyle = 'rgba(5,13,20,.72)'; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#d6f8ff'; ctx.font = "800 84px 'Syne', sans-serif"; ctx.fillText('PAUSED', W / 2, H / 2 - 20);
+  ctx.fillStyle = '#61f4ff'; ctx.font = "700 20px 'Space Mono', monospace"; ctx.fillText('PRESS P TO RESUME', W / 2, H / 2 + 50);
+  ctx.restore();
+}
+
+function togglePause() {
+  if (state === 'playing') { state = 'paused'; draw(); drawPaused(); }
+  else if (state === 'paused') { state = 'playing'; lastTime = performance.now(); requestAnimationFrame(loop); }
+}
+
+// Letters arrive as 'A' or 'a' depending on Caps Lock and Shift; named keys such as 'ArrowLeft' keep their case.
+function keyName(event) { return event.key.length === 1 ? event.key.toLowerCase() : event.key; }
+
+window.addEventListener('keydown', event => {
+  const key = keyName(event);
+  keys.add(key);
+  if (['ArrowLeft', 'ArrowRight', ' '].includes(key)) event.preventDefault();
+  if (key === 'p' && !event.repeat) togglePause();
+});
+window.addEventListener('keyup', event => keys.delete(keyName(event)));
 startButton.addEventListener('click', resetGame);
 draw();
