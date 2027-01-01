@@ -53,6 +53,11 @@ h1 span { color: var(--pink); }
 .message p:not(.eyebrow) { color: #9fb8c6; font-size: .78rem; margin: 18px 0 25px; }
 button { border: 0; padding: 14px 24px; color: var(--ink); background: var(--orange); font: 700 .72rem 'Space Mono', monospace; letter-spacing: .1em; cursor: pointer; box-shadow: 4px 4px 0 var(--pink); }
 button:hover { background: var(--ice); transform: translate(-1px, -1px); }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
+button.secondary { color: var(--ice); background: var(--panel); box-shadow: 4px 4px 0 var(--cyan); }
+button.secondary:hover { color: var(--ink); background: var(--ice); }
+.message small + small { margin-top: 10px; }
+.cabinet:not(.encounter) .encounter-only { display: none; }
 .message small { margin-top: 28px; color: #718899; font-size: .6rem; }
 .controls { display: flex; justify-content: center; gap: 34px; padding: 12px; border-top: 0; color: #7893a3; font-size: .62rem; letter-spacing: .08em; }
 kbd { margin-right: 5px; padding: 3px 5px; border: 1px solid #526b7b; color: var(--ice); font-size: .62rem; }
