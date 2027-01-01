@@ -25,14 +25,19 @@
           <p class="eyebrow">DEEP SPACE DEFENSE</p>
           <h1>STAR<span>//</span>FALL</h1>
           <p>Hold the line. Clear every wave.</p>
-          <button id="start-button">START MISSION</button>
+          <div class="actions">
+            <button id="start-button">START MISSION</button>
+            <button id="encounter-button" class="secondary">BOSS ENCOUNTER</button>
+          </div>
           <small>Arrow keys / A D to move &nbsp; | &nbsp; Space to fire</small>
+          <small>Boss encounter: tap Space to fire, hold and release to charge &nbsp; | &nbsp; Shift to launch or recall the drone</small>
         </div>
       </section>
 
       <footer class="controls">
         <span><kbd>A</kbd><kbd>D</kbd> MOVE</span>
-        <span><kbd>SPACE</kbd> FIRE</span>
+        <span><kbd>SPACE</kbd> FIRE<span class="encounter-only"> / HOLD TO CHARGE</span></span>
+        <span class="encounter-only"><kbd>SHIFT</kbd> DRONE</span>
         <span><kbd>P</kbd> PAUSE</span>
       </footer>
     </main>
