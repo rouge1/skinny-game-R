@@ -14,12 +14,16 @@ const keys = new Set();
 let player, enemies, shots, enemyShots, particles, stars, score, wave, lives, state, lastTime, enemyDirection;
 let mode = 'mission'; // 'mission' is the endless wave game, 'encounter' is the boss prototype
 
+function initScene() {
+  stars = Array.from({ length: 90 }, () => ({ x: Math.random() * W, y: Math.random() * H, size: Math.random() * 1.8 + .3, speed: Math.random() * 18 + 8 }));
+  player = { x: W / 2, y: H - 55, width: 42, speed: 430, cooldown: 0 };
+  enemies = []; shots = []; enemyShots = []; particles = []; enemyDirection = 1;
+}
+
 function resetGame(nextMode) {
   mode = nextMode; cabinet.classList.toggle('encounter', mode === 'encounter');
   score = 0; wave = 1; lives = 3; state = 'playing';
-  stars = Array.from({ length: 90 }, () => ({ x: Math.random() * W, y: Math.random() * H, size: Math.random() * 1.8 + .3, speed: Math.random() * 18 + 8 }));
-  player = { x: W / 2, y: H - 55, width: 42, speed: 430, cooldown: 0 };
-  shots = []; enemyShots = []; particles = []; enemyDirection = 1;
+  initScene();
   if (mode === 'encounter') startEncounter(); else createWave();
   updateHud(); message.classList.add('hidden'); lastTime = performance.now(); requestAnimationFrame(loop);
 }
@@ -377,4 +381,5 @@ window.addEventListener('keyup', event => keys.delete(keyName(event)));
 window.addEventListener('blur', () => keys.clear());
 startButton.addEventListener('click', () => resetGame('mission'));
 encounterButton.addEventListener('click', () => resetGame('encounter'));
+initScene();
 draw();
