@@ -335,7 +335,7 @@ function drawBanner() {
   else if (encounter.stage === 'approach') { text = 'WARNING / HEAVY CONTACT'; color = '#ff6f9e'; }
   else if (encounter.stage === 'boss' && boss.phase === 'warning') { text = `WARNING / ${patternNames[boss.pattern]}`; color = '#ff6f9e'; }
   else if (encounter.stage === 'boss' && !boss.pattern) text = coreExposed() ? 'CORE EXPOSED' : 'BREAK BOTH SIDE NODES';
-  if (!text) return;
+  if (!text || state === 'paused') return; // the pause message takes the same spot
   ctx.font = "700 20px 'Space Mono', monospace"; ctx.textAlign = 'center'; ctx.fillStyle = color; ctx.fillText(text, W / 2, 300);
 }
 
@@ -350,9 +350,29 @@ function endGame(title) {
   message.classList.remove('hidden');
 }
 
-// Shift turns 'a' into 'A', so letters are stored lowercase or a held key would stick when the drone is launched.
+function drawPaused() {
+  ctx.fillStyle = 'rgba(5,13,20,.72)'; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#d6f8ff'; ctx.font = "800 84px 'Syne', sans-serif"; ctx.fillText('PAUSED', W / 2, H / 2 - 20);
+  ctx.fillStyle = '#61f4ff'; ctx.font = "700 20px 'Space Mono', monospace"; ctx.fillText('PRESS P TO RESUME', W / 2, H / 2 + 50);
+  ctx.restore();
+}
+
+function togglePause() {
+  if (state === 'playing') { state = 'paused'; draw(); drawPaused(); }
+  else if (state === 'paused') { state = 'playing'; lastTime = performance.now(); requestAnimationFrame(loop); }
+}
+
+// Shift turns 'a' into 'A', and so does Caps Lock, so letters are stored lowercase or a held key would stick when the drone is launched.
 const keyName = event => event.key.length === 1 ? event.key.toLowerCase() : event.key;
-window.addEventListener('keydown', event => { keys.add(keyName(event)); if (mode === 'encounter' && state === 'playing' && !event.repeat) encounterKeyDown(event.key); if (['ArrowLeft', 'ArrowRight', ' '].includes(event.key)) event.preventDefault(); if (event.key.toLowerCase() === 'p' && state === 'playing') state = 'paused'; else if (event.key.toLowerCase() === 'p' && state === 'paused') { state = 'playing'; lastTime = performance.now(); requestAnimationFrame(loop); } });
+window.addEventListener('keydown', event => {
+  const key = keyName(event);
+  keys.add(key);
+  if (['ArrowLeft', 'ArrowRight', ' '].includes(key)) event.preventDefault();
+  if (event.repeat) return;
+  if (mode === 'encounter' && state === 'playing') encounterKeyDown(key);
+  if (key === 'p') togglePause();
+});
 window.addEventListener('keyup', event => keys.delete(keyName(event)));
 window.addEventListener('blur', () => keys.clear());
 startButton.addEventListener('click', () => resetGame('mission'));
