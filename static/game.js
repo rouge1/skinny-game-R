@@ -54,7 +54,8 @@ function updateMission(dt) {
   shots.forEach(s => s.y -= s.speed * dt); shots = shots.filter(s => s.y > 0);
   const alive = enemies.filter(e => e.alive);
   const minX = Math.min(...alive.map(e => e.x)), maxX = Math.max(...alive.map(e => e.x));
-  if (minX < 52 || maxX > W - 52) { enemyDirection *= -1; alive.forEach(e => e.y += 17); }
+  // Only turn when heading into a wall, so a short frame after a long one can't re-trigger it on the way out.
+  if (enemyDirection < 0 ? minX < 52 : maxX > W - 52) { enemyDirection *= -1; alive.forEach(e => e.y += 17); }
   alive.forEach(e => { e.x += enemyDirection * (22 + wave * 3) * dt; if (Math.random() < dt * .12) enemyShots.push({ x: e.x, y: e.y + 12, speed: 190 + wave * 10 }); });
   enemyShots.forEach(s => s.y += s.speed * dt); enemyShots = enemyShots.filter(s => s.y < H);
   for (const shot of shots) for (const enemy of enemies) if (enemy.alive && Math.abs(shot.x - enemy.x) < 20 && Math.abs(shot.y - enemy.y) < 15) { enemy.alive = false; shot.y = -10; score += 100; explode(enemy.x, enemy.y, enemy.row % 2 ? '#ffb35c' : '#61f4ff'); updateHud(); }
